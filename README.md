@@ -22,6 +22,19 @@ Netlify (publish directory `.`, ver `netlify.toml`).
   Storage clássico exigiria plano pago (Blaze) neste projeto; os blocos no
   Firestore são a via grátis real. Sem links públicos de partilha por agora.
 
+## Sincronização em segundo plano no C_A OS
+
+No C_A OS 27.12.52+, a pasta `~/PixelCloud` sincroniza sozinha com esta
+cloud (opt-in, desligada por defeito): `cao-pixelcloud entrar` (só fica o
+token de sessão, nunca a palavra-passe) e `cao-pixelcloud ligar`. Usa o
+mesmo formato `pc-meta-`/`pc-data-` deste site, com fila offline e
+conflitos guardados dos dois lados.
+
+**Passo único do Miguel para o site ficar no ar:** GitHub → repo
+`MCAI14/PixelCloud` → Settings → Pages → Source: branch `main`, pasta
+`/` → Save. Até lá, `https://mcai14.github.io/PixelCloud/` dá 404
+(verificado a 29 dez 2026). Alternativa: Netlify com publish `.`.
+
 ## Histórico
 
 A versão antiga era uma app React/Vite em `src/` com o `index.html` dentro
