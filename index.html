@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixelCloud — a tua cloud de ficheiros</title>
+<meta name="description" content="PixelCloud: guarda os teus ficheiros na cloud com a tua conta C_A. Privado, só tu vês os teus ficheiros.">
+<style>
+:root{--bg:#0b1220;--card:#131c30;--card2:#18233c;--txt:#eef2ff;--mut:#9fb0d0;--acc:#38bdf8;--acc2:#818cf8;--ok:#34d399;--err:#f87171;--line:#24314f}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1e3a8a55,transparent),var(--bg);color:var(--txt);min-height:100vh}
+a{color:var(--acc)}button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#06121f;font-weight:700}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}button.danger{background:#3b1620;color:var(--err);border:1px solid #5b2432}
+button:disabled{opacity:.5;cursor:wait}input,select{font:inherit;background:#0d1628;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0}
+.logo{font-size:30px}.brand{font-size:24px;font-weight:900;letter-spacing:-.5px}.brand span{color:var(--acc)}
+.tag{color:var(--mut);font-size:14px}.spacer{flex:1}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 18px 50px #0006}
+.auth{max-width:430px;margin:6vh auto}.auth h1{margin:6px 0 4px;font-size:28px}.mut{color:var(--mut)}
+.field{margin:13px 0}.field label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+.err{background:#3b1620;border:1px solid #5b2432;color:#fecaca;border-radius:12px;padding:11px 13px;margin:12px 0;display:none}
+.ok{background:#0d2b21;border:1px solid #14532d;color:#bbf7d0;border-radius:12px;padding:11px 13px;margin:12px 0;display:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:0 1 auto}
+.drop{border:2px dashed #2c4a7c;border-radius:18px;padding:34px 18px;text-align:center;background:#0d1830;transition:.15s}
+.drop.over{border-color:var(--acc);background:#10244a;transform:scale(1.01)}
+.drop .big{font-size:44px}.bar{height:12px;background:#0d1628;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:width .3s}
+.file{display:flex;gap:14px;align-items:center;padding:14px 6px;border-bottom:1px solid var(--line)}
+.file:last-child{border-bottom:0}.fic{font-size:30px;width:44px;text-align:center;flex:none}
+.fname{font-weight:700;word-break:break-all}.fmeta{color:var(--mut);font-size:13px;margin-top:2px}
+.chip{border:1px solid var(--line);background:#0d1628;color:var(--txt);border-radius:99px;padding:7px 13px;font-weight:600}
+.chip.on{background:var(--acc);color:#06121f;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.file{flex-wrap:wrap}}
+dialog{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:18px;max-width:min(92vw,760px);padding:18px}
+dialog::backdrop{background:#000a}dialog img,dialog iframe{max-width:100%;border-radius:12px}
+small.note{color:var(--mut);line-height:1.5;display:block;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">☁️</div>
+  <div><div class="brand">Pixel<span>Cloud</span></div><div class="tag">A tua cloud de ficheiros · Pixel Corporation</div></div>
+  <div class="spacer"></div>
+  <div id="who" class="mut"></div>
+  <button id="logout" class="ghost" style="display:none">Terminar sessão</button>
+</header>
+
+<section id="authCard" class="card auth">
+  <h1 id="authTitle">Entrar</h1>
+  <p class="mut">Usa a <b>mesma conta do C_A OS</b>. Os teus ficheiros são privados — só tu os vês, em qualquer aparelho.</p>
+  <div id="authErr" class="err"></div><div id="authOk" class="ok"></div>
+  <form id="authForm">
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required placeholder="o-teu@email.com"></div>
+    <div class="field"><label for="pass">Palavra-passe</label><input id="pass" type="password" autocomplete="current-password" required placeholder="••••••••••••"></div>
+    <div class="field" id="confirmWrap" style="display:none"><label for="pass2">Confirmar palavra-passe (mínimo 12 caracteres)</label><input id="pass2" type="password" autocomplete="new-password" placeholder="••••••••••••"></div>
+    <button id="authBtn" style="width:100%">Entrar</button>
+  </form>
+  <p class="mut" style="text-align:center">
+    <a href="#" id="toggleAuth">Ainda não tens conta? Criar conta</a><br>
+    <a href="#" id="resetPass" style="font-size:14px">Esqueci a palavra-passe</a>
+  </p>
+</section>
+
+<main id="app" style="display:none">
+  <section class="card">
+    <div class="grid">
+      <div><b>Armazenamento</b> <span class="mut" id="quotaTxt">a carregar…</span>
+        <div class="bar" style="margin-top:8px"><i id="quotaBar"></i></div></div>
+      <div class="mut" style="font-size:13px">Até 5 MB por ficheiro · 25 MB no total</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div id="drop" class="drop">
+      <div class="big">⬆️</div>
+      <h2 style="margin:8px 0">Arrasta ficheiros para aqui</h2>
+      <p class="mut">ou</p>
+      <button id="pick">Escolher ficheiros</button>
+      <input id="fileInput" type="file" multiple hidden>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <label class="mut" for="folderSel">Pasta:</label>
+        <select id="folderSel" style="width:auto">
+          <option value="Geral">📁 Geral</option><option value="Documentos">📄 Documentos</option>
+          <option value="Fotos">🖼️ Fotos</option><option value="Escola">🎒 Escola</option>
+          <option value="Minecraft">⛏️ Minecraft</option><option value="Outros">📦 Outros</option>
+        </select>
+      </div>
+      <div id="upWrap" style="display:none;margin-top:16px">
+        <div class="mut" id="upTxt"></div>
+        <div class="bar" style="margin-top:8px"><i id="upBar"></i></div>
+      </div>
+      <div id="upErr" class="err"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="grid">
+      <h2 style="margin:0">Os meus ficheiros</h2>
+      <input id="search" type="search" placeholder="🔎 Pesquisar ficheiros…" style="max-width:320px">
+    </div>
+    <div class="row" id="chips" style="margin:14px 0"></div>
+    <div id="list"><p class="mut">A carregar…</p></div>
+    <small class="note">🔒 Privado a sério: os ficheiros ficam guardados na tua conta e as regras do servidor só deixam o dono lê-los. Sem links públicos por agora — para partilhar, descarrega e envia o ficheiro.</small>
+  </section>
+</main>
+
+<footer class="mut" style="text-align:center;font-size:13px;padding:10px">
+  PixelCloud · Pixel Corporation, empresa-mãe da C_A Studios ·
+  <a href="https://jeronymusanonymus.github.io/caoatrevido_os/">C_A OS</a> ·
+  <a href="https://mcai14.github.io/PixletWEBAPP/pixelcorp.html">Pixel Corporation</a>
+</footer>
+</div>
+
+<dialog id="preview"><div id="previewBody"></div>
+  <form method="dialog" style="text-align:right;margin-top:12px"><button class="ghost">Fechar</button></form>
+</dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+firebase.initializeApp({
+  apiKey: "AIzaSyA6F4G0yVFWNEaynsfDBM9qVbPWqc0bzrM",
+  authDomain: "pixelcloudarchive.firebaseapp.com",
+  projectId: "pixelcloudarchive",
+  storageBucket: "pixelcloudarchive.firebasestorage.app",
+  messagingSenderId: "587541372480",
+  appId: "1:587541372480:web:f4ec190efcf9ebf9e189a5",
+  measurementId: "G-05EHTT3899"
+});
+var auth = firebase.auth(), db = firebase.firestore();
+var MAX_FILE = 5*1024*1024, MAX_TOTAL = 25*1024*1024, CHUNK = 450000; // bytes por bloco
+var user = null, files = [], folderFilter = "Todas", unsub = null;
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function fmtBytes(n){ if(!n) return "0 B"; var u=["B","KB","MB","GB"],i=Math.min(3,Math.floor(Math.log(n)/Math.log(1024))); return (n/Math.pow(1024,i)).toFixed(i?1:0)+" "+u[i]; }
+function icon(name,type){ var e=(name.split(".").pop()||"").toLowerCase();
+  if((type||"").indexOf("image/")===0||["png","jpg","jpeg","gif","webp","svg"].indexOf(e)>=0) return "🖼️";
+  if(e==="pdf")return "📕"; if(["doc","docx","odt","txt","md"].indexOf(e)>=0)return "📄";
+  if(["xls","xlsx","csv"].indexOf(e)>=0)return "📊"; if(["ppt","pptx"].indexOf(e)>=0)return "📽️";
+  if(["zip","rar","7z","tar","gz"].indexOf(e)>=0)return "📦"; if(["mp4","mov","webm"].indexOf(e)>=0)return "🎬";
+  if(["mp3","wav","ogg"].indexOf(e)>=0)return "🎵"; if(["jar","mcpack","mcworld"].indexOf(e)>=0)return "⛏️";
+  if(["html","js","css","py","json"].indexOf(e)>=0)return "💻"; return "📁"; }
+function syncCol(){ return db.collection("users").doc(user.uid).collection("sync"); }
+function authMsg(err){
+  var m={"auth/invalid-credential":"Email ou palavra-passe errados.","auth/user-not-found":"Não existe conta com esse email — cria uma.","auth/wrong-password":"Palavra-passe errada.","auth/email-already-in-use":"Esse email já tem conta — entra com ele.","auth/weak-password":"Palavra-passe fraca: usa 12+ caracteres.","auth/invalid-email":"Email inválido.","auth/too-many-requests":"Demasiadas tentativas. Espera um pouco.","auth/network-request-failed":"Sem ligação à internet."};
+  return m[err&&err.code]||("Erro: "+((err&&err.message)||err)); }
+
+/* ---------- sessão ---------- */
+var creating=false;
+$("toggleAuth").onclick=function(e){ e.preventDefault(); creating=!creating;
+  $("authTitle").textContent=creating?"Criar conta":"Entrar";
+  $("authBtn").textContent=creating?"Criar conta":"Entrar";
+  $("confirmWrap").style.display=creating?"block":"none";
+  $("toggleAuth").textContent=creating?"Já tens conta? Entrar":"Ainda não tens conta? Criar conta"; };
+$("resetPass").onclick=function(e){ e.preventDefault(); var em=$("email").value.trim();
+  if(!em){ showAuthErr("Escreve primeiro o teu email."); return; }
+  auth.sendPasswordResetEmail(em).then(function(){ showAuthOk("Email de recuperação enviado para "+em); })
+    .catch(function(err){ showAuthErr(authMsg(err)); }); };
+function showAuthErr(t){ $("authErr").textContent=t; $("authErr").style.display="block"; $("authOk").style.display="none"; }
+function showAuthOk(t){ $("authOk").textContent=t; $("authOk").style.display="block"; $("authErr").style.display="none"; }
+$("authForm").onsubmit=function(e){ e.preventDefault();
+  var em=$("email").value.trim(), pw=$("pass").value;
+  $("authBtn").disabled=true;
+  var p;
+  if(creating){
+    if(pw.length<12){ showAuthErr("A palavra-passe precisa de pelo menos 12 caracteres."); $("authBtn").disabled=false; return; }
+    if(pw!==$("pass2").value){ showAuthErr("As palavras-passe não são iguais."); $("authBtn").disabled=false; return; }
+    p=auth.createUserWithEmailAndPassword(em,pw);
+  } else p=auth.signInWithEmailAndPassword(em,pw);
+  p.catch(function(err){ showAuthErr(authMsg(err)); })
+   .finally(function(){ $("authBtn").disabled=false; }); };
+$("logout").onclick=function(){ auth.signOut(); };
+
+auth.onAuthStateChanged(function(u){
+  user=u;
+  $("authCard").style.display=u?"none":"block";
+  $("app").style.display=u?"block":"none";
+  $("logout").style.display=u?"inline-block":"none";
+  $("who").textContent=u?("👤 "+(u.email||"")):"";
+  if(unsub){ unsub(); unsub=null; }
+  if(u) watchFiles();
+});
+
+/* ---------- ficheiros (blocos no espaço sync do dono) ---------- */
+function watchFiles(){
+  unsub=syncCol().where("kind","==","pixelcloud-meta").onSnapshot(function(snap){
+    files=snap.docs.map(function(d){ var x=d.data(); x.id=d.id.replace(/^pc-meta-/,""); return x; })
+      .sort(function(a,b){ return (b.uploadedAt||0)-(a.uploadedAt||0); });
+    render();
+  },function(err){ $("list").innerHTML='<p class="mut">Erro a carregar: '+esc(err.message)+'</p>'; });
+}
+function totalUsed(){ return files.reduce(function(s,f){return s+(f.size||0);},0); }
+function render(){
+  var used=totalUsed(), pct=Math.min(100,used/MAX_TOTAL*100);
+  $("quotaTxt").textContent="— "+fmtBytes(used)+" de "+fmtBytes(MAX_TOTAL)+" ("+pct.toFixed(0)+"%)";
+  $("quotaBar").style.width=pct+"%";
+  var folders=["Todas"].concat(Array.from(new Set(files.map(function(f){return f.folder||"Geral";}))));
+  $("chips").innerHTML=folders.map(function(f){
+    return '<button class="chip'+(f===folderFilter?" on":"")+'" data-folder="'+esc(f)+'">'+esc(f)+'</button>'; }).join("");
+  Array.prototype.forEach.call($("chips").children,function(b){
+    b.onclick=function(){ folderFilter=b.dataset.folder; render(); }; });
+  var q=$("search").value.trim().toLowerCase();
+  var shown=files.filter(function(f){
+    return (folderFilter==="Todas"||(f.folder||"Geral")===folderFilter)
+        && (!q||f.name.toLowerCase().indexOf(q)>=0); });
+  if(!files.length){ $("list").innerHTML='<p class="mut">Ainda não tens ficheiros. Arrasta o primeiro para cima! ☁️</p>'; return; }
+  if(!shown.length){ $("list").innerHTML='<p class="mut">Nenhum ficheiro aqui.</p>'; return; }
+  $("list").innerHTML=shown.map(function(f){
+    var d=f.uploadedAt?new Date(f.uploadedAt).toLocaleString("pt-PT"):"";
+    return '<div class="file"><div class="fic">'+icon(f.name,f.type)+'</div>'
+      +'<div style="flex:1;min-width:180px"><div class="fname">'+esc(f.name)+'</div>'
+      +'<div class="fmeta">'+fmtBytes(f.size)+' · 📁 '+esc(f.folder||"Geral")+' · '+esc(d)+'</div></div>'
+      +'<div class="row">'
+      +'<button class="ghost" data-act="preview" data-id="'+esc(f.id)+'">👁️ Ver</button>'
+      +'<button data-act="download" data-id="'+esc(f.id)+'">⬇️ Descarregar</button>'
+      +'<button class="ghost" data-act="rename" data-id="'+esc(f.id)+'">✏️</button>'
+      +'<button class="danger" data-act="delete" data-id="'+esc(f.id)+'">🗑️</button>'
+      +'</div></div>'; }).join("");
+  Array.prototype.forEach.call($("list").querySelectorAll("button[data-act]"),function(b){
+    b.onclick=function(){ act(b.dataset.act,b.dataset.id,b); }; });
+}
+$("search").oninput=render;
+
+function bufToB64(buf){ var s="",bytes=new Uint8Array(buf),step=32768;
+  for(var i=0;i<bytes.length;i+=step) s+=String.fromCharCode.apply(null,bytes.subarray(i,i+step));
+  return btoa(s); }
+function b64ToBuf(b64){ var s=atob(b64),bytes=new Uint8Array(s.length);
+  for(var i=0;i<s.length;i++) bytes[i]=s.charCodeAt(i); return bytes; }
+
+async function uploadOne(file,folder,onProgress){
+  if(file.size>MAX_FILE) throw new Error('"'+file.name+'" tem '+fmtBytes(file.size)+' — o máximo por ficheiro é 5 MB.');
+  if(totalUsed()+file.size>MAX_TOTAL) throw new Error("Sem espaço: a tua PixelCloud tem 25 MB no total. Apaga ficheiros antigos.");
+  var id=Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+  var buf=await file.arrayBuffer();
+  var n=Math.max(1,Math.ceil(buf.byteLength/CHUNK));
+  for(var i=0;i<n;i++){
+    var part=buf.slice(i*CHUNK,(i+1)*CHUNK);
+    await syncCol().doc("pc-data-"+id+"-"+i).set(
+      {kind:"pixelcloud-data",fileId:id,index:i,data:bufToB64(part)});
+    onProgress((i+1)/n);
+  }
+  await syncCol().doc("pc-meta-"+id).set({
+    kind:"pixelcloud-meta",name:file.name,size:file.size,type:file.type||"",
+    folder:folder,chunks:n,uploadedAt:Date.now()});
+}
+async function handleFiles(list){
+  var arr=Array.from(list||[]); if(!arr.length) return;
+  $("upErr").style.display="none"; $("upWrap").style.display="block"; $("pick").disabled=true;
+  try{
+    for(var i=0;i<arr.length;i++){
+      $("upTxt").textContent="A enviar "+(i+1)+"/"+arr.length+": "+arr[i].name;
+      await uploadOne(arr[i],$("folderSel").value,function(p){
+        $("upBar").style.width=Math.round(((i+p)/arr.length)*100)+"%"; });
+    }
+    $("upTxt").textContent="✅ Enviado!";
+  }catch(err){
+    $("upErr").textContent=err.message||String(err); $("upErr").style.display="block";
+    $("upTxt").textContent="";
+  }finally{
+    $("pick").disabled=false; $("fileInput").value="";
+    setTimeout(function(){ $("upWrap").style.display="none"; $("upBar").style.width="0"; },2500);
+  }
+}
+$("pick").onclick=function(){ $("fileInput").click(); };
+$("fileInput").onchange=function(e){ handleFiles(e.target.files); };
+var drop=$("drop");
+["dragenter","dragover"].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.add("over"); }); });
+["dragleave","drop"].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.remove("over"); }); });
+drop.addEventListener("drop",function(e){ handleFiles(e.dataTransfer.files); });
+
+async function fetchBlob(f){
+  var parts=[];
+  for(var i=0;i<f.chunks;i++){
+    var doc=await syncCol().doc("pc-data-"+f.id+"-"+i).get();
+    if(!doc.exists) throw new Error("Falta um bloco do ficheiro ("+(i+1)+"/"+f.chunks+").");
+    parts.push(b64ToBuf(doc.data().data));
+  }
+  return new Blob(parts,{type:f.type||"application/octet-stream"});
+}
+async function act(kind,id,btn){
+  var f=files.find(function(x){return x.id===id;}); if(!f) return;
+  try{
+    if(kind==="delete"){
+      if(!confirm('Apagar "'+f.name+'" para sempre?')) return;
+      btn.disabled=true;
+      for(var i=0;i<f.chunks;i++) await syncCol().doc("pc-data-"+id+"-"+i).delete();
+      await syncCol().doc("pc-meta-"+id).delete();
+    }else if(kind==="rename"){
+      var name=prompt("Novo nome:",f.name); if(!name||!name.trim()) return;
+      await syncCol().doc("pc-meta-"+id).update({name:name.trim()});
+    }else if(kind==="download"||kind==="preview"){
+      btn.disabled=true; btn.textContent="⏳";
+      var blob=await fetchBlob(f), url=URL.createObjectURL(blob);
+      if(kind==="download"){
+        var a=document.createElement("a"); a.href=url; a.download=f.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){URL.revokeObjectURL(url);},4000);
+      }else{
+        var body=$("previewBody");
+        if((f.type||"").indexOf("image/")===0) body.innerHTML="<h3>"+esc(f.name)+'</h3><img src="'+url+'">';
+        else if(f.type==="application/pdf") body.innerHTML="<h3>"+esc(f.name)+'</h3><iframe src="'+url+'" style="width:100%;height:65vh;border:0"></iframe>';
+        else if((f.type||"").indexOf("text/")===0||/\.(txt|md|json|html|css|js|py)$/i.test(f.name)){
+          var txt=await blob.text();
+          body.innerHTML="<h3>"+esc(f.name)+'</h3><pre style="white-space:pre-wrap;max-height:65vh;overflow:auto">'+esc(txt.slice(0,20000))+"</pre>";
+        }else body.innerHTML="<h3>"+esc(f.name)+'</h3><p class="mut">Sem pré-visualização para este tipo — usa Descarregar.</p>';
+        $("preview").showModal();
+      }
+      btn.disabled=false; btn.textContent=kind==="download"?"⬇️ Descarregar":"👁️ Ver";
+    }
+  }catch(err){ alert(err.message||String(err)); btn.disabled=false; }
+}
+</script>
+</body>
+</html>
