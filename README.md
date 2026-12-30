@@ -1,5 +1,7 @@
 # PixelCloud ☁️
 
+**English:** PixelCloud is your private file cloud (Pixel Corporation, parent company of C_A Studios), using the same account as C_A OS. Honest limits: **5 MB per file, 25 MB per account**. The site is **English by default**; Portuguese browsers get Portuguese, and anyone can switch with the **PT | EN** toggle (or `?lang=en` / `?lang=pt`). The detailed notes below are in Portuguese.
+
 A tua cloud de ficheiros — Pixel Corporation (empresa-mãe da C_A Studios).
 
 **Site:** `index.html` na raiz (site estático, sem build). Publica-se tal como

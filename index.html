@@ -1,11 +1,143 @@
 <!doctype html>
-<html lang="pt">
+<html lang="en">
 <head>
+<script>/* C_A i18n (30 Dec 2026): English by default.
+   Order: saved manual choice (localStorage "ca-lang") > ?lang=en|pt (saved)
+   > browser language (navigator.languages[0]: pt* = PT, anything else = EN).
+   No IP geolocation / third-party calls: browser language is the signal.
+   UI strings only — auth, Firebase calls and user content are untouched
+   (user content is marked data-ca-user / .bubble / .msg and skipped). */
+(function(){"use strict";
+var KEY="ca-lang";
+function resolve(saved,url,langs){
+  if(saved==="en"||saved==="pt")return saved;
+  if(url==="en"||url==="pt")return url;
+  var first=(langs&&langs[0])||"";
+  return /^pt($|[-_])/i.test(first)?"pt":"en";
+}
+window.__caResolveLang=resolve;
+var saved=null,url=null;
+try{saved=localStorage.getItem(KEY);}catch(e){}
+try{url=new URLSearchParams(location.search).get("lang");}catch(e){}
+var lang=resolve(saved,url,(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||""]);
+if(!(saved==="en"||saved==="pt")&&(url==="en"||url==="pt")){try{localStorage.setItem(KEY,url);}catch(e){}}
+window.__caLang=lang;
+document.documentElement.lang=lang;
+window.caSetLang=function(l){if(l!=="en"&&l!=="pt")return;try{localStorage.setItem(KEY,l);}catch(e){}location.reload();};
+var DICT={". Os ficheiros enviados aqui aparecem lá e vice-versa.": ". Files uploaded here appear there and vice versa.", ". Os teus ficheiros são privados — só tu os vês, em qualquer aparelho.": ". Your files are private — only you can see them, on any device.", "A carregar perfil…": "Loading profile…", "A carregar...": "Loading...", "A carregar…": "Loading…", "A palavra-passe precisa de pelo menos 12 caracteres.": "The password needs at least 12 characters.", "A seguir": "Following", "A seguir ✓": "Following ✓", "A tua cloud de ficheiros · Pixel Corporation": "Your file cloud · Pixel Corporation", "Ainda não tens conta? Criar conta": "No account yet? Create account", "Ainda não tens ficheiros. Arrasta o primeiro para cima! ☁️": "You have no files yet. Drag the first one up! ☁️", "Ainda sem publicações.": "No posts yet.", "Anónimo": "Anonymous", "Anônimo": "Anonymous", "Apagar": "Delete", "Armazenamento": "Storage", "Arrasta ficheiros para aqui": "Drag files here", "As palavras-passe não são iguais.": "The passwords do not match.", "Até 5 MB por ficheiro · 25 MB no total": "Up to 5 MB per file · 25 MB in total", "Bio": "Bio", "Bloquear": "Block", "Cancelar": "Cancel", "Chat": "Chat", "Comentários": "Comments", "Confirmar palavra-passe (mínimo 12 caracteres)": "Confirm password (minimum 12 characters)", "Conta quem és…": "Tell people who you are…", "Criar conta": "Create account", "Criar perfil": "Create profile", "Criar publicação": "Create post", "Definições": "Settings", "Demasiadas tentativas. Espera um pouco.": "Too many attempts. Wait a bit.", "Denunciar": "Report", "Desbloquear": "Unblock", "Documentos": "Documents", "Editar perfil": "Edit profile", "Email inválido.": "Invalid email.", "Email ou palavra-passe errados.": "Wrong email or password.", "Emoji": "Emoji", "Emoji do perfil": "Profile emoji", "Entrar": "Log in", "Enviar": "Send", "Erro ao carregar.": "Error loading.", "Escola": "School", "Escolher ficheiros": "Choose files", "Escreve primeiro o teu email.": "Type your email first.", "Esqueci a palavra-passe": "Forgot my password", "Esqueci-me da palavra-passe": "Forgot my password", "Esse email já tem conta — entra com ele.": "That email already has an account — log in with it.", "Fechar": "Close", "Feed": "Feed", "Fotos": "Photos", "Geral": "General", "Guardar": "Save", "Já tens conta? Entrar": "Already have an account? Log in", "Legenda": "Caption", "Local": "Location", "Mensagem": "Message", "Mensagens": "Messages", "Nenhum ficheiro aqui.": "No files here.", "Nome": "Name", "Nome a mostrar": "Display name", "Nome de utilizador": "Username", "Notificações": "Notifications", "Nova publicação": "New post", "Novo nome:": "New name:", "Não existe conta com esse email — cria uma.": "There is no account with that email — create one.", "O teu nome": "Your name", "Os meus ficheiros": "My files", "Outros": "Other", "Palavra-passe": "Password", "Palavra-passe errada.": "Wrong password.", "Palavra-passe fraca: usa 12+ caracteres.": "Weak password: use 12+ characters.", "Pasta:": "Folder:", "Perfil não encontrado": "Profile not found", "Perfil não encontrado.": "Profile not found.", "PixelCloud · Pixel Corporation, empresa-mãe da C_A Studios ·": "PixelCloud · Pixel Corporation, parent company of C_A Studios ·", "PixelCloud — a tua cloud de ficheiros": "PixelCloud — your file cloud", "PixelCloud: guarda os teus ficheiros na cloud com a tua conta C_A. Privado, só tu vês os teus ficheiros.": "PixelCloud: store your files in the cloud with your C_A account. Private — only you can see your files.", "Publicar": "Post", "Sair": "Log out", "Seguidores": "Followers", "Seguindo": "Following", "Seguir": "Follow", "Sem espaço: a tua PixelCloud tem 25 MB no total. Apaga ficheiros antigos.": "Out of space: your PixelCloud has 25 MB in total. Delete old files.", "Sem ligação à internet.": "No internet connection.", "Sem pré-visualização para este tipo — usa Descarregar.": "No preview for this type — use Download.", "Sem publicações": "No posts", "Senha": "Password", "Terminar sessão": "Log out", "Todas": "All", "Usa a": "Use the", "a carregar…": "loading…", "a seguir": "following", "agora": "now", "e depois": "and then", "ex.: cao_atrevido": "e.g. cao_atrevido", "mesma conta do C_A OS": "same account as C_A OS", "o-teu@email.com": "you@email.com", "ou": "or", "posts": "posts", "seguidores": "followers", "tu@email.pt": "you@email.com", "← Voltar": "← Back", "← Voltar ao feed": "← Back to feed", "⛏️ Minecraft": "⛏️ Minecraft", "✅ Enviado!": "✅ Uploaded!", "✏️ Editar perfil": "✏️ Edit profile", "➕ Criar publicação": "➕ Create post", "➕ Nova publicação": "➕ New post", "⬇️ Descarregar": "⬇️ Download", "🎒 Escola": "🎒 School", "👁️ Ver": "👁️ View", "💻 No C_A OS, a pasta ~/PixelCloud pode sincronizar em segundo plano com esta cloud (opcional, desligada por defeito):": "💻 In C_A OS, the ~/PixelCloud folder can sync in the background with this cloud (optional, off by default):", "📁 Geral": "📁 General", "📄 Documentos": "📄 Documents", "📦 Outros": "📦 Other", "🔎 Pesquisar ficheiros…": "🔎 Search files…", "🔒 Privado a sério: os ficheiros ficam guardados na tua conta e as regras do servidor só deixam o dono lê-los. Sem links públicos por agora — para partilhar, descarrega e envia o ficheiro.": "🔒 Truly private: files are stored in your account and the server rules only let the owner read them. No public links for now — to share, download the file and send it.", "🖼️ Fotos": "🖼️ Photos"};
+var REPL=[["Email de recuperação enviado para ", "Recovery email sent to "], ["Conversa pessoal com: ", "Personal chat with: "], ["Erro a carregar: ", "Error loading: "], ["Sala privada: ", "Private room: "], ["Erro: ", "Error: "]];
+var TITLE_PT={"PixelCloud — your file cloud": "PixelCloud — a tua cloud de ficheiros", "PixelCloud: store your files in the cloud with your C_A account. Private — only you can see your files.": "PixelCloud: guarda os teus ficheiros na cloud com a tua conta C_A. Privado, só tu vês os teus ficheiros."};
+var FOLDERS={"Geral":"General","Documentos":"Documents","Fotos":"Photos","Escola":"School","Outros":"Other"};
+var PATTERNS=[
+ [/^Tu: /,"You: "],[/^comentou: /,"commented: "],
+ [/^(\d+) gostos$/,"$1 likes"],
+ [/^há agora$/,"just now"],[/^há (\d+) min$/,"$1 min ago"],[/^há (\d+) h$/,"$1 h ago"],
+ [/^há (\d{1,2}\/\d{1,2}\/\d{4})$/,"on $1"],[/· agora$/,"· now"],
+ [/^Fundo (\d+)$/,"Background $1"],
+ [/^Publicação de (@\S+) · Pixpixelgram$/,"Post by $1 · Pixpixelgram"],
+ [/^Link deste perfil: /,"Profile link: "],
+ [/^Pessoal: /,"Personal: "],
+ [/^(\d+) pessoa\(s\) bloqueada\(s\) — desbloqueia no perfil dessa pessoa ou nas Mensagens C_A \(Perfil\)\.$/,"$1 blocked person/people — unblock them on their profile or in C_A Messages (Profile)."],
+ [/^Associado: (@\S+) \(C_A\) ↔ (@\S+) \(PixPixelGram\)\. Nomes, fotos e bios continuam independentes\./,"Linked: $1 (C_A) ↔ $2 (PixPixelGram). Names, photos and bios stay independent."],
+ [/^— ([\d.,]+ [A-Z]+) de ([\d.,]+ [A-Z]+) \((\d+)%\)$/,"— $1 of $2 ($3%)"],
+ [/^A enviar (\d+)\/(\d+): /,"Uploading $1/$2: "],
+ [/^Apagar "(.+)" para sempre\?$/,'Delete "$1" forever?'],
+ [/^"(.+)" tem ([\d.,]+ [A-Z]+) — o máximo por ficheiro é 5 MB\.$/,'"$1" is $2 — the maximum per file is 5 MB.'],
+ [/^Falta um bloco do ficheiro \((\d+)\/(\d+)\)\.$/,"A part of the file is missing ($1/$2)."],
+ [/· 📁 (Geral|Documentos|Fotos|Escola|Outros) ·/,function(m,f){return "· 📁 "+FOLDERS[f]+" ·";}]
+];
+function tr(s){
+  if(typeof s!=="string")return s;
+  var t=s.trim();if(!t)return s;
+  if(DICT[t])return s.replace(t,DICT[t]);
+  var out=t,i;
+  for(i=0;i<PATTERNS.length;i++)out=out.replace(PATTERNS[i][0],PATTERNS[i][1]);
+  for(i=0;i<REPL.length;i++){if(out.indexOf(REPL[i][0])>=0)out=out.split(REPL[i][0]).join(REPL[i][1]);}
+  return out!==t?s.replace(t,out):s;
+}
+window.__caTr=tr;
+var SKIP="script,style,textarea,[data-ca-user],.bubble,.msg,#caLangToggle";
+function skipped(el){return !el||(el.closest&&el.closest(SKIP));}
+function trNode(n){if(skipped(n.parentElement))return;var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}
+function trEl(el){
+  if(!el||el.nodeType!==1||skipped(el)||!el.hasAttribute)return;
+  ["placeholder","title","aria-label"].forEach(function(a){
+    if(el.hasAttribute(a)){var v=tr(el.getAttribute(a));if(v!==el.getAttribute(a))el.setAttribute(a,v);}
+  });
+}
+function walk(root){
+  if(!root)return;
+  if(root.nodeType===3){trNode(root);return;}
+  if(root.nodeType!==1&&root.nodeType!==9&&root.nodeType!==11)return;
+  trEl(root);
+  var tw=document.createTreeWalker(root,5),n;
+  while((n=tw.nextNode())){if(n.nodeType===3)trNode(n);else trEl(n);}
+}
+function fixTitleMeta(){
+  var m=document.querySelector('meta[name="description"]');
+  if(lang==="pt"){
+    if(TITLE_PT[document.title])document.title=TITLE_PT[document.title];
+    if(m&&TITLE_PT[m.content])m.content=TITLE_PT[m.content];
+  }else if(m&&DICT[m.content])m.content=DICT[m.content];
+}
+var toggle=null;
+function ensureToggle(){
+  if(!toggle||!document.body)return;
+  var host=document.querySelector("dialog[open]")||document.body;
+  if(toggle.parentNode!==host)host.appendChild(toggle);
+  toggle.style.position=(host===document.body)?"fixed":"absolute";
+}
+function buildToggle(){
+  var st=document.createElement("style");
+  st.textContent="#caLangToggle{right:12px;bottom:12px;z-index:99999;display:flex;gap:2px;align-items:center;background:rgba(17,17,17,.88);color:#fff;border-radius:999px;padding:4px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.25)}"+
+  "#caLangToggle button{border:0;background:transparent;color:#fff;border-radius:999px;padding:5px 11px;cursor:pointer;font:inherit;opacity:.65}"+
+  "#caLangToggle button[aria-pressed='true']{background:#fff;color:#111;opacity:1}"+
+  "@media(max-width:860px){#caLangToggle{bottom:74px}}";
+  document.head.appendChild(st);
+  toggle=document.createElement("div");
+  toggle.id="caLangToggle";toggle.setAttribute("role","group");
+  toggle.setAttribute("aria-label",lang==="pt"?"Idioma / Language":"Language / Idioma");
+  ["pt","en"].forEach(function(l){
+    var b=document.createElement("button");
+    b.type="button";b.textContent=l.toUpperCase();
+    b.setAttribute("aria-pressed",lang===l?"true":"false");
+    b.setAttribute("aria-label",l==="pt"?"Português":"English");
+    b.onclick=function(){window.caSetLang(l);};
+    toggle.appendChild(b);
+  });
+  ensureToggle();
+}
+if(lang==="en"){
+  ["alert","confirm","prompt"].forEach(function(name){
+    var orig=window[name];
+    window[name]=function(msg,def){return orig.call(window,tr(String(msg)),def);};
+  });
+}
+var observer=new MutationObserver(function(muts){
+  if(lang==="en"){
+    for(var i=0;i<muts.length;i++){
+      var mu=muts[i];
+      if(mu.type==="characterData")trNode(mu.target);
+      else if(mu.type==="attributes")trEl(mu.target);
+      else for(var j=0;j<mu.addedNodes.length;j++)walk(mu.addedNodes[j]);
+    }
+  }
+  fixTitleMeta();ensureToggle();
+});
+observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true,
+  attributes:true,attributeFilter:["placeholder","title","aria-label","open"]});
+document.addEventListener("DOMContentLoaded",function(){
+  if(lang==="en")walk(document.body);
+  fixTitleMeta();buildToggle();
+});
+})();
+</script>
+
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PixelCloud — a tua cloud de ficheiros</title>
-<meta name="description" content="PixelCloud: guarda os teus ficheiros na cloud com a tua conta C_A. Privado, só tu vês os teus ficheiros.">
+<title>PixelCloud — your file cloud</title>
+<meta name="description" content="PixelCloud: store your files in the cloud with your C_A account. Private — only you can see your files.">
 <style>
 :root{--bg:#0b1220;--card:#131c30;--card2:#18233c;--txt:#eef2ff;--mut:#9fb0d0;--acc:#38bdf8;--acc2:#818cf8;--ok:#34d399;--err:#f87171;--line:#24314f}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1e3a8a55,transparent),var(--bg);color:var(--txt);min-height:100vh}
@@ -212,9 +344,9 @@ function render(){
   if(!files.length){ $("list").innerHTML='<p class="mut">Ainda não tens ficheiros. Arrasta o primeiro para cima! ☁️</p>'; return; }
   if(!shown.length){ $("list").innerHTML='<p class="mut">Nenhum ficheiro aqui.</p>'; return; }
   $("list").innerHTML=shown.map(function(f){
-    var d=f.uploadedAt?new Date(f.uploadedAt).toLocaleString("pt-PT"):"";
+    var d=f.uploadedAt?new Date(f.uploadedAt).toLocaleString(document.documentElement.lang==="en"?"en-GB":"pt-PT"):"";
     return '<div class="file"><div class="fic">'+icon(f.name,f.type)+'</div>'
-      +'<div style="flex:1;min-width:180px"><div class="fname">'+esc(f.name)+'</div>'
+      +'<div style="flex:1;min-width:180px"><div class="fname" data-ca-user>'+esc(f.name)+'</div>'
       +'<div class="fmeta">'+fmtBytes(f.size)+' · 📁 '+esc(f.folder||"Geral")+' · '+esc(d)+'</div></div>'
       +'<div class="row">'
       +'<button class="ghost" data-act="preview" data-id="'+esc(f.id)+'">👁️ Ver</button>'
@@ -303,12 +435,12 @@ async function act(kind,id,btn){
         setTimeout(function(){URL.revokeObjectURL(url);},4000);
       }else{
         var body=$("previewBody");
-        if((f.type||"").indexOf("image/")===0) body.innerHTML="<h3>"+esc(f.name)+'</h3><img src="'+url+'">';
-        else if(f.type==="application/pdf") body.innerHTML="<h3>"+esc(f.name)+'</h3><iframe src="'+url+'" style="width:100%;height:65vh;border:0"></iframe>';
+        if((f.type||"").indexOf("image/")===0) body.innerHTML="<h3 data-ca-user>"+esc(f.name)+'</h3><img src="'+url+'">';
+        else if(f.type==="application/pdf") body.innerHTML="<h3 data-ca-user>"+esc(f.name)+'</h3><iframe src="'+url+'" style="width:100%;height:65vh;border:0"></iframe>';
         else if((f.type||"").indexOf("text/")===0||/\.(txt|md|json|html|css|js|py)$/i.test(f.name)){
           var txt=await blob.text();
-          body.innerHTML="<h3>"+esc(f.name)+'</h3><pre style="white-space:pre-wrap;max-height:65vh;overflow:auto">'+esc(txt.slice(0,20000))+"</pre>";
-        }else body.innerHTML="<h3>"+esc(f.name)+'</h3><p class="mut">Sem pré-visualização para este tipo — usa Descarregar.</p>';
+          body.innerHTML="<h3 data-ca-user>"+esc(f.name)+'</h3><pre style="white-space:pre-wrap;max-height:65vh;overflow:auto">'+esc(txt.slice(0,20000))+"</pre>";
+        }else body.innerHTML="<h3 data-ca-user>"+esc(f.name)+'</h3><p class="mut">Sem pré-visualização para este tipo — usa Descarregar.</p>';
         $("preview").showModal();
       }
       btn.disabled=false; btn.textContent=kind==="download"?"⬇️ Descarregar":"👁️ Ver";
