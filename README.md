@@ -1,6 +1,6 @@
 # PixelCloud ☁️
 
-**English:** PixelCloud is your private file cloud (Pixel Corporation, parent company of C_A Studios), using the same account as C_A OS. Honest limits: **5 MB per file, 25 MB per account**. The site is **English by default**; Portuguese browsers get Portuguese, and anyone can switch with the **PT | EN** toggle (or `?lang=en` / `?lang=pt`). Live at https://pixcloud.netlify.app. The detailed notes below are in Portuguese.
+**English:** PixelCloud is your private file cloud (Pixel Corporation, parent company of C_A Studios), using the same account as C_A OS. Honest limits: **10 MB per file, 50 MB per account**, with a global ~800 MB guard: when the shared free Firestore project fills up, new uploads pause (downloads and deletes keep working). The site is **English by default**; Portuguese browsers get Portuguese, and anyone can switch with the **PT | EN** toggle (or `?lang=en` / `?lang=pt`). Live at https://pixcloud.netlify.app. The detailed notes below are in Portuguese.
 
 A tua cloud de ficheiros — Pixel Corporation (empresa-mãe da C_A Studios).
 
@@ -20,7 +20,7 @@ ver `netlify.toml`).
 - Arrastar-e-largar ou escolher, pastas (Geral/Documentos/Fotos/Escola/
   Minecraft/Outros), pesquisa, pré-visualização (imagem/PDF/texto),
   descarregar, renomear e apagar, com barra de armazenamento.
-- **Limites honestos:** 5 MB por ficheiro e 25 MB por conta. O Firebase
+- **Limites honestos:** 10 MB por ficheiro e 50 MB por conta, para todos. Blocos de 700 KB em Bytes crus (sem base64), gzip quando compensa e deduplicação por SHA-256 dentro da conta (cópia = 0 bytes novos). Guarda global de ~800 MB: o Firestore grátis dá ~1 GiB para o projeto inteiro (partilhado com a app/mensagens), por isso ao encher os uploads novos pausam com aviso — descarregar e apagar continua a funcionar. Espaço infinito seria mentira; o salto real seria Cloudflare R2 com conta de adulto. O Firebase
   Storage clássico exigiria plano pago (Blaze) neste projeto; os blocos no
   Firestore são a via grátis real. Sem links públicos de partilha por agora.
 
