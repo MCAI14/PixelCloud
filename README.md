@@ -42,3 +42,7 @@ A versão antiga era uma app React/Vite em `src/` com o `index.html` dentro
 de `public/` (o Vite não a encontrava → site em branco) e uploads para
 Firebase Storage + coleção `files` sem regras (recusados). Fica como
 protótipo legado; o site que funciona é o `index.html` da raiz.
+
+## PWA (31 dez 2026)
+
+Instalável como app (manifest + service worker + botão "Instalar app" quando o browser o permite; no iPhone: Partilhar → Adicionar ao ecrã principal). Offline abre a shell/página offline; **nenhum ficheiro nem dado privado é guardado em cache** — Firebase e pedidos de dados nunca são intercetados pelo service worker, só a shell estática do próprio site. Ícones SVG (o push por snapshot não leva binários PNG 192/512; se um browser antigo recusar instalar, é esse o limite).

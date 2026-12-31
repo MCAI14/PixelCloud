@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offline — PixelCloud</title>
+<meta name="theme-color" content="#0ea5e9">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="pwa.js" defer></script>
+<style>
+body{margin:0;min-height:100svh;display:grid;place-items:center;font-family:system-ui,sans-serif;
+background:#0d1628;color:#f1f5f9;text-align:center;padding:24px;box-sizing:border-box}
+.card{max-width:420px}
+.icon{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;display:grid;place-items:center;
+font-size:42px;background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 16px 40px rgba(0,0,0,.25)}
+h1{font-size:26px;margin:0 0 10px}p{opacity:.75;line-height:1.55;margin:0 0 22px}
+button{border:0;border-radius:999px;padding:13px 28px;font:600 16px system-ui,sans-serif;
+color:#fff;background:linear-gradient(135deg,#0ea5e9,#2563eb);cursor:pointer}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="icon">☁️</div>
+<h1 id="t">You are offline</h1>
+<p id="d">PixelCloud needs an internet connection for your account and content. Nothing private is stored on this device by the app shell.</p>
+<button id="r" type="button">Try again</button>
+</main>
+<script>
+(function(){var pt=false;try{pt=(localStorage.getItem("ca-lang")||"")==="pt";}catch(e){}
+try{if(!pt&&!localStorage.getItem("ca-lang"))pt=/^pt/i.test(navigator.language||"");}catch(e){pt=/^pt/i.test(navigator.language||"");}
+if(pt){document.documentElement.lang="pt";
+document.getElementById("t").textContent="Est\u00e1s sem internet";
+document.getElementById("d").textContent="O PixelCloud precisa de internet para a tua conta e conte\u00fado. A app n\u00e3o guarda dados privados neste aparelho.";
+document.getElementById("r").textContent="Tentar outra vez";}
+document.getElementById("r").addEventListener("click",function(){location.reload();});
+window.addEventListener("online",function(){location.reload();});})();
+</script>
+</body>
+</html>
